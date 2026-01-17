@@ -367,7 +367,7 @@ $("#start").click(function() {
 
   axios.defaults.timeout = 300000;
 
-  axios.get("http://localhost:28104/edge_tts", {
+  axios.get("/edge_tts", {
     params: {
       text: text,
       speaker:$("#speaker").val()
@@ -487,7 +487,7 @@ function fetchAudioForNextChunk() {
   fetchingAudio = true;
   const chunk = textQueue.shift();
 
-  axios.get('http://localhost:28104/edge_tts', {
+  axios.get('/edge_tts', {
     params: { text: chunk, speaker: $("#speaker").val() },
     responseType: 'arraybuffer'
   }).then(ttsResponse => {

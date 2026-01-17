@@ -28,6 +28,9 @@ const storage = multer.diskStorage({
 // serve your css as static
 app.use(express.static(__dirname));
 
+// Parse JSON bodies (as sent by API clients)
+app.use(express.json());
+
 //设置html模板渲染引擎
 app.engine('html',ejs.__express);
 //设置渲染引擎为html
@@ -80,6 +83,39 @@ app.get("/edge_tts", async (req, res) => {
 
 
 
+});
+
+
+// Proxy for LLM API to avoid CORS
+app.post("/llm_proxy", async (req, res) => {
+  const targetUrl = req.query.url;
+  if (!targetUrl) return res.status(400).send("Missing url parameter");
+
+  try {
+    const response = await axios({
+      method: 'post',
+      url: targetUrl,
+      data: req.body,
+      responseType: 'stream',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'text/event-stream'
+      }
+    });
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    response.data.pipe(res);
+
+  } catch (error) {
+    console.error("Proxy Error:", error.message);
+    if (error.response) {
+       res.status(error.response.status).send(error.message);
+    } else {
+       res.status(500).send(error.message);
+    }
+  }
 });
 
 

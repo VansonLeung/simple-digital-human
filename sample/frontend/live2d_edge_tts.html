@@ -352,7 +352,7 @@ $("#start").click(function() {
 
   axios.defaults.timeout = 300000;
 
-  axios.get("http://localhost:3000/edge_tts", {
+  axios.get("/edge_tts", {
   params: {
     text: text,
     speaker:$("#speaker").val()

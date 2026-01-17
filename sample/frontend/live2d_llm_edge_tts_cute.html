@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cute AI Girlfriend Chat 💕</title>
+
+<!-- Social Media Meta Tags -->
+<meta property="og:title" content="Cute AI Girlfriend Chat 💕">
+<meta property="og:description" content="Chat with your adorable AI girlfriend! She reacts to your touch, speaks with a cute voice, and has many personalities waiting for you.">
+<meta property="og:image" content="./images/l.png">
+<meta property="og:url" content="">
+<meta property="og:type" content="website">
+
+<!-- Twitter Card Data -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cute AI Girlfriend Chat 💕">
+<meta name="twitter:description" content="Chat with your adorable AI girlfriend! She reacts to your touch, speaks with a cute voice, and has many personalities waiting for you.">
+<meta name="twitter:image" content="./images/l.png">
+
 <script src="./js/live2dcubismcore.min.js"></script>
 <script src="./js/live2d.min.js"></script>
 <script src="./js/pixi.min.js"></script>
@@ -435,7 +449,11 @@ const live2d = PIXI.live2d;
     };
 
     try {
-      const response = await fetch($("#llmurl").val(), {
+      // Use local proxy to avoid CORS
+      const targetUrl = $("#llmurl").val();
+      const proxyUrl = "/llm_proxy?url=" + encodeURIComponent(targetUrl);
+
+      const response = await fetch(proxyUrl, {
         method: "POST",
         body: JSON.stringify(data),
         headers: {
@@ -468,7 +486,7 @@ const live2d = PIXI.live2d;
         fetchingAudio = true;
         const chunk = textQueue.shift();
 
-        axios.get('http://localhost:28104/edge_tts', {
+        axios.get('/edge_tts', {
           params: { 
             text: chunk, 
             speaker: $("#speaker").val(),
