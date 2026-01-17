@@ -54,9 +54,9 @@ app.post('/upload', upload.single('image'), (req, res) => {
 app.get("/edge_tts", async (req, res) => {
 
   var speaker = req.query.speaker || 'zh-CN-XiaoxiaoNeural'; 
-
   var text = req.query.text || '你好哟,这里是测试';
-    
+  var pitch = req.query.pitch || '+0Hz';
+  var rate = req.query.rate || '+0%';
 
   try {
     // Proxy streaming audio from Python edge-tts service
@@ -65,9 +65,10 @@ app.get("/edge_tts", async (req, res) => {
     const response = await axios({
       method: 'get',
       url: pythonUrl,
-      params: { text, voice: speaker, format: 'wav' },
+      params: { text, voice: speaker, pitch, rate, format: 'wav' },
       responseType: 'stream'
     })
+
 
     // Stream audio back to caller without buffering whole file
     res.setHeader('Content-Type', 'audio/wav')

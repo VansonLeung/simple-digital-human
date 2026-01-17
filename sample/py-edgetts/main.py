@@ -20,13 +20,20 @@ FORMAT_MAP = {
 async def tts_stream(
     text: str,
     voice: str,
+    pitch: str,
+    rate: str,
 ) -> AsyncGenerator[bytes, None]:
     """Yield audio chunks from edge-tts as they are produced."""
-    communicate = edge_tts.Communicate(text=text, voice=voice)
+    communicate = edge_tts.Communicate(text=text, voice=voice, pitch=pitch, rate=rate)
 
-    async for chunk in communicate.stream():
-        if chunk["type"] == "audio" and chunk.get("data"):
-            yield chunk["data"]
+    try:
+        async for chunk in communicate.stream():
+            if chunk["type"] == "audio" and chunk.get("data"):
+                yield chunk["data"]
+    except Exception as e:
+        # return some data on failure
+        yield b""
+        raise RuntimeError(f"TTS generation failed: {e}") from e
 
 
 @app.get("/health")
@@ -38,6 +45,8 @@ async def health():
 async def tts(
     text: str = Query(..., description="Text to synthesize"),
     voice: str = Query(DEFAULT_VOICE, description="Edge TTS voice name"),
+    pitch: str = Query("+0Hz", description="Pitch adjustment, e.g. +50Hz, -20Hz"),
+    rate: str = Query("+0%", description="Rate adjustment, e.g. +10%, -10%"),
     format: str = Query(DEFAULT_FORMAT, description="Audio format: wav|mp3"),
 ):
     fmt = format.lower()
@@ -47,7 +56,7 @@ async def tts(
     content_type = FORMAT_MAP[fmt]
 
     try:
-        generator = tts_stream(text=text, voice=voice)
+        generator = tts_stream(text=text, voice=voice, pitch=pitch, rate=rate)
         return StreamingResponse(generator, media_type=content_type)
     except Exception as exc:  # pragma: no cover - defensive
         raise HTTPException(status_code=500, detail=str(exc)) from exc

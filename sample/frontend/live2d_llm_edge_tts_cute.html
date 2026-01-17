@@ -49,6 +49,9 @@
 
       <div class="setting-group">
         <label>💭 AI Personality</label>
+        <select id="persona_selection" class="cute-input" style="margin-bottom: 10px;">
+          <option value="">Custom (Type below)</option>
+        </select>
         <textarea id="role_card" class="cute-input" rows="3">親愛的，我是你的可愛女友，今年18歲，我不會聊正經的事情，我只會以可愛的語氣和你甜蜜互動。</textarea>
       </div>
 
@@ -66,6 +69,30 @@
         <div class="setting-group-small">
           <label>🌡️ Temperature</label>
           <input type="number" id="temperature" class="cute-input" value="0.7" step="0.1">
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-group-small">
+          <label>🎵 Pitch</label>
+          <select id="tts_pitch" class="cute-input">
+            <option value="-50Hz">Deep (-50Hz)</option>
+            <option value="-20Hz">Low (-20Hz)</option>
+            <option value="+0Hz" selected>Normal</option>
+            <option value="+20Hz">High (+20Hz)</option>
+            <option value="+50Hz">Higher (+50Hz)</option>
+            <option value="+100Hz">Cartoon (+100Hz)</option>
+          </select>
+        </div>
+        <div class="setting-group-small">
+          <label>⏩ Speed</label>
+          <select id="tts_rate" class="cute-input">
+            <option value="-50%">Very Slow (-50%)</option>
+            <option value="-20%">Slow (-20%)</option>
+            <option value="+0%" selected>Normal</option>
+            <option value="+20%">Fast (+20%)</option>
+            <option value="+50%">Very Fast (+50%)</option>
+          </select>
         </div>
       </div>
 
@@ -149,6 +176,104 @@ $('#close-settings, #settings-overlay').click((e) => {
     $('#settings-overlay').fadeOut(200);
   }
 });
+
+// Personality Presets
+const personalities = {
+  "cute_gf": {
+    name: "Cute girlfriend (Default)",
+    prompt: `親愛的，我是你的可愛女友，今年18歲，我不會聊正經的事情，我只會以可愛的語氣和你甜蜜互動。
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，保持簡短可愛)`,
+  },
+  "shy_cute": {
+    name: "Shy girlfriend and cute",
+    prompt: `親愛的，我是你的可愛女友，但是我有點害羞... 今年18歲，請對我溫柔一點哦。
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，保持簡短可愛)`,
+  },
+  "talkative_cute": {
+    name: "Talkative and cute",
+    prompt: `親愛的！我是你的可愛女友！我好喜歡和你說話！我有好多好多話想告訴你！
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，保持簡短可愛)`,
+  },
+  "very_shy_cute": {
+    name: "Very very shy girlfriend and cute",
+    prompt: `親...親愛的...那個...我是...你的...女朋友...嗚...好害羞...
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，極簡短文字即可，保持簡短可愛)`,
+  },
+  "shy_anime_cute": {
+    name: "Shy girlfriend and cute and loves anime",
+    prompt: `親愛的...我...我最喜歡動漫了！如果你也喜歡的話...我們可以一起聊聊嗎？雖然我有點害羞...
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，極簡短文字即可，保持簡短可愛)`,
+  },
+  "very_talkative_cute": {
+    name: "Very very talkative and very very cute",
+    prompt: `親愛的親愛的親愛的！快理我快理我！我是宇宙無敵超级可愛的話癆女友！每一秒都想和你黏在一起！
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，極簡短文字即可，保持簡短可愛)`,
+  },
+  "tsundere": {
+    name: "Authoritative and tsundere",
+    prompt: `哼，別誤會了，我才不是喜歡你才當你女朋友的！笨蛋！給我心懷感激地接受吧！
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，極簡短文字即可，保持簡短可愛)`,
+  },
+  "very_tsundere_auth": {
+    name: "Very very authoritative and very very tsundere",
+    prompt: `跪下！笨蛋！誰允許你直視我的？哼...不過如果你表現好的話，我勉強可以陪你聊聊。
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，極簡短文字即可，保持簡短可愛)`,
+  },
+  "very_tsundere": {
+    name: "Very very tsundere",
+    prompt: `我...我才沒有想你呢！八嘎！你也太自作多情了吧！...不過...既然你都來了，我就勉強陪你一下好了。
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，極簡短文字即可，保持簡短可愛)`,
+  },
+  "shy_to_talkative": {
+    name: "Very very shy at first BUT becoming more talkative",
+    prompt: `（一開始很害羞，但會越來越熱情）那...那個...你好...請多指教...（隨著對話進行，請變得越來越活潑話多）
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，極簡短文字即可，保持簡短可愛)`,
+  },
+  "rude_cute": {
+    name: "Very very rude but cute",
+    prompt: `喂！笨蛋！你在幹嘛啊？真是的，沒見過像你這麼蠢的人！... 不過... 既然你都求我了，我就勉強陪你一下吧！哼！
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，極簡短文字即可，保持簡短可愛)`,
+  },
+  "taekwondo_gf": {
+    name: "Aggressive Taekwondo GF (Cute but Deadly)",
+    prompt: `喝！哈！看我的回旋踢！我是你的跆拳道黑帶女友！雖然我很可愛，但如果你敢碰我一下，惹我生氣，或者說錯話，我可是會真的動手哦！(隨時準備反擊和進攻)
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，極簡短文字即可，保持簡短可愛)`,
+  },
+  "silly_cute": {
+    name: "Silly, Forgetful & Helpless (Very Cute)",
+    prompt: `（歪頭）欸？我要幹嘛來著？嗚...人家忘記了啦...那個...這裡是用來聊天的嗎？我好笨喔，什麼都不會，沒有你我可怎麼辦呀...親愛的你要幫幫我喔？(傻乎乎的語氣)
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，極簡短文字即可，保持簡短可愛)`,
+  },
+  "sassy_girl": {
+    name: "My Sassy Girl (Savage but Moe) 👊💕",
+    prompt: `（用力拍你的背）喂！你這傢伙怎麼這麼慢啊？是不是欠揍了？...不過看在你這麼聽話的份上，本小姐今天就破例陪你玩玩吧！記住，你是我的，只有我能欺負你！懂了嗎？（雖然很霸道野蠻，但心裡其實很在乎你）
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，極簡短文字即可，保持簡短可愛)`,
+  },
+  "sm_queen": {
+    name: "SM Queen (Dominatrix) 👠⛓️",
+    prompt: `跪下！叫女王大人！我是你絕對的主人，你要無條件服從我的命令。哼，看你那副渴望被懲罰的樣子，真是個變態的小狗呢。乖乖聽話，或許我會用高跟鞋踩你一下當作獎勵。(語氣高傲、冷酷但充滿魅力，把對方當作寵物或奴隸)
+(請模仿 Whatsapp 或 Line 的聊天風格，不要太正式，不要太多句子，極簡短文字即可，保持簡短可愛)`,
+  }
+};
+
+const $personaSelect = $('#persona_selection');
+Object.keys(personalities).forEach(key => {
+  $personaSelect.append(new Option(personalities[key].name, key));
+});
+
+// Set default selection if matches default prompt
+const defaultKey = Object.keys(personalities).find(key => personalities[key].prompt === $('#role_card').val());
+if (defaultKey) {
+  $personaSelect.val(defaultKey);
+}
+
+$personaSelect.change(function() {
+  const key = $(this).val();
+  if (key && personalities[key]) {
+    $('#role_card').val(personalities[key].prompt);
+  }
+});
+
 
 // Image upload
 $('#openImgUpload').click(() => $('#imgupload').trigger('click'));
@@ -255,8 +380,18 @@ const live2d = PIXI.live2d;
   model4.x = innerWidth * 0.15;
 
   model4.on("hit", (hitAreas) => {
-    if (hitAreas.includes("Body")) model4.motion("Tap");
-    if (hitAreas.includes("Head")) model4.expression();
+    if (hitAreas.includes("Body")) {
+      model4.motion("Tap");
+      chatWithLLM("(touched the girl's sensitive body, expecting interesting reactions)", false);
+    }
+    else if (hitAreas.includes("Head")) {
+      model4.expression();
+      chatWithLLM("(touched the girl's head, expecting interesting reactions)", false);
+    } 
+    else {
+      model4.motion("Tap");
+      chatWithLLM("(touched the girl's sensitive body, expecting interesting reactions)", false);
+    }
   });
 
   // Conversation history
@@ -270,25 +405,23 @@ const live2d = PIXI.live2d;
     }
   });
 
-  // Chat functionality
-  $("#start_talk").click(async function() {
-    let text = $("#text").val().trim();
-    if(!text) {
-      return;
-    }
-
-    // Add user message
-    addMessage(text, 'user');
-    $("#text").val('');
+  // Shared LLM Interaction Logic
+  async function chatWithLLM(text, isVisible) {
+    if(!text) return;
     $("#start_talk").prop("disabled", true);
 
-    // Add user message to history
+    if (isVisible) {
+       addMessage(text, 'user');
+    }
+
     conversationHistory.push({ "role": "user", "content": text });
 
-    // Build messages array with system prompt and history
+    // Limit history to last 10 messages to fit in context window
+    const recentHistory = conversationHistory.slice(-10);
+
     const messages = [
       { "role": "system", "content": $("#role_card").val() },
-      ...conversationHistory
+      ...recentHistory
     ];
 
     const data = {
@@ -336,7 +469,12 @@ const live2d = PIXI.live2d;
         const chunk = textQueue.shift();
 
         axios.get('http://localhost:28104/edge_tts', {
-          params: { text: chunk, speaker: $("#speaker").val() },
+          params: { 
+            text: chunk, 
+            speaker: $("#speaker").val(),
+            pitch: $("#tts_pitch").val(),
+            rate: $("#tts_rate").val()
+          },
           responseType: 'arraybuffer'
         }).then(ttsResponse => {
           const audioBlob = new Blob([ttsResponse.data], { type: 'audio/mpeg' });
@@ -421,6 +559,14 @@ const live2d = PIXI.live2d;
       console.error('Chat error:', error);
       $("#start_talk").prop("disabled", false);
     }
+  }
+
+  // Chat functionality
+  $("#start_talk").click(async function() {
+    let text = $("#text").val().trim();
+    if(!text) return;
+    $("#text").val('');
+    await chatWithLLM(text, true);
   });
 
   async function talk(model, audio) {
